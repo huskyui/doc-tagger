@@ -1,5 +1,6 @@
 import argparse
 import os
+import re
 import sys
 from typing import Optional
 
@@ -70,6 +71,18 @@ def generate_tags(
         max_tokens=max_tokens,
     )
     return response.choices[0].message.content or ""
+
+
+def extract_tags(raw_response: str) -> list[str]:
+    """Parse tags from the model's YAML-like response."""
+    tags: list[str] = []
+    for line in raw_response.splitlines():
+        m = re.match(r"^\s*-\s+(.+)$", line)
+        if m:
+            tag = m.group(1).strip().lower()
+            if tag:
+                tags.append(tag)
+    return tags
 
 
 def _read_input(path: Optional[str]) -> str:
